@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Tri Thức: Quyền Học Tập</title>
+    <style>
+        :root {
+            --primary-color: #00d2ff;
+            --secondary-color: #3a7bd5;
+            --correct-color: #2ecc71;
+            --wrong-color: #ff4757;
+            --bg-dark: #1a1a2e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+            margin: 20px;
+        }
+
+        /* Màn hình đăng ký */
+        #registration-screen {
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-btn:hover {
+            filter: brightness(1.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4);
+        }
+
+        /* Giao diện Quiz */
+        #quiz-ui {
+            display: none;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .quiz-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #00d2ff, #91eaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #timer {
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 2px solid #ff4757;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 10px #00d2ff;
+        }
+
+        .question-box {
+            display: none;
+        }
+
+        .active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 40px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: 0.3s;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-true {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            box-shadow: 0 6px 0 #1e8449;
+        }
+
+        .btn-false {
+            background: linear-gradient(135deg, #ff4757, #ee5253);
+            box-shadow: 0 6px 0 #c0392b;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 transparent;
+        }
+
+        /* Màn hình kết quả */
+        #result-screen {
+            display: none;
+            text-align: center;
+            animation: zoomIn 0.5s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        #result-screen::-webkit-scrollbar {
+            width: 8px;
+        }
+        #result-screen::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .final-score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 6px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 20px auto;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.4);
+            background: rgba(0, 210, 255, 0.1);
+        }
+
+        .form-container {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px dashed var(--primary-color);
+        }
+
+        iframe {
+            width: 100%;
+            height: 700px;
+            border-radius: 12px;
+            border: none;
+            background: white;
+        }
+
+        .notice-lock {
+            background: rgba(255, 71, 87, 0.1);
+            color: #ff4757;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 1px solid #ff4757;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. MÀN HÌNH ĐĂNG KÝ -->
+    <div id="registration-screen">
+        <div style="font-size: 3rem; margin-bottom: 10px;">🏆</div>
+        <h2 class="quiz-title">Tham Gia Thử Thách</h2>
+        <p id="reg-subtitle" style="color: #ccc; margin-bottom: 30px;">Nhập thông tin để hệ thống ghi nhận kết quả tự động</p>
+        
+        <div id="reg-inputs">
+            <div class="input-group">
+                <label for="student-name">Họ và Tên</label>
+                <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label for="student-class">Lớp</label>
+                <input type="text" id="student-class" placeholder="Ví dụ: 12A1" autocomplete="off">
+            </div>
+            
+            <button class="start-btn" onclick="startQuiz()">Bắt đầu bài tập</button>
+        </div>
+    </div>
+
+    <!-- 2. GIAO DIỆN LÀM BÀI -->
+    <div id="quiz-ui">
+        <div class="header">
+            <div class="quiz-title">Đấu Trường Tri Thức</div>
+            <div id="timer">05:00</div>
+        </div>
+        
+        <div style="margin-bottom: 10px; display: flex; justify-content: space-between; font-weight: bold; color: var(--primary-color);">
+            <span id="question-label">Câu hỏi 1/10</span>
+            <span id="score-label">Điểm: 0</span>
+        </div>
+        <div class="progress-container">
+            <div id="progress-fill"></div>
+        </div>
+
+        <div id="quiz-content"></div>
+    </div>
+
+    <!-- 3. MÀN HÌNH KẾT QUẢ -->
+    <div id="result-screen">
+        <div id="already-done-notice" class="notice-lock" style="display:none;">Hệ thống ghi nhận: Em đã hoàn thành bài thi trước đó.</div>
+        <div style="font-size: 4rem;">🎖️</div>
+        <h2 style="margin: 10px 0; letter-spacing: 1px;">KẾT QUẢ</h2>
+        <div class="final-score-circle" id="final-score">0/10</div>
+        <p id="student-info-display" style="font-size: 1.1rem; margin-bottom: 5px; color: #fff;"></p>
+        <p id="result-msg" style="font-weight: bold; color: var(--primary-color); font-size: 1.2rem;"></p>
+        
+        <div class="form-container">
+            <h3 style="color: #fff; margin-top: 0;">GỬI KẾT QUẢ VỀ HỆ THỐNG</h3>
+            <p style="margin-bottom: 15px; font-size: 0.9rem; color: #ccc;">Dữ liệu đã được khóa. Em hãy nhấn nút <b>Gửi</b> trong Form phía dưới để hoàn tất.</p>
+            <div id="form-wrapper"></div>
+        </div>
+    </div>
+</div>
+
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+
+<script>
+    const APP_STORAGE_KEY = "DauTruongTriThuc_Result_V1";
+
+    const quizData = [
+        { q: "Công dân chỉ được học những ngành nghề phù hợp với giới tính của mình.", a: false },
+        { q: "Nhà nước thực hiện công bằng xã hội trong giáo dục để mọi công dân đều được đi học.", a: true },
+        { q: "Việc lựa chọn học Trung cấp hay Đại học là biểu hiện của quyền bình đẳng cơ hội học tập.", a: false },
+        { q: "Bình đẳng về cơ hội giáo dục có nghĩa là không được ưu tiên cho bất kỳ nhóm đối tượng nào.", a: false },
+        { q: "Công dân có quyền học bất cứ ngành nào nếu phù hợp với khả năng và năng khiếu của mình.", a: true },
+        { q: "Một học sinh nam đăng ký học sư phạm mầm non là vi phạm quy định về giới tính trong giáo dục.", a: false },
+        { q: "Quyền học không hạn chế cho phép công dân học lên các trình độ Cao đẳng, Đại học, Sau đại học.", a: true },
+        { q: "Chính sách trợ cấp cho học sinh dân tộc thiểu số là biểu hiện của sự mất công bằng trong giáo dục.", a: false },
+        { q: "Công dân có quyền lựa chọn hình thức học tập phù hợp với điều kiện của bản thân.", a: true },
+        { q: "Mọi công dân, không phân biệt thành phần xã hội, đều bình đẳng về cơ hội học tập.", a: true }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let timeLeft = 300;
+    let timerInterval;
+    let studentName = "";
+    let studentClass = "";
+
+    // Kiểm tra xem đã làm bài chưa ngay khi tải trang
+    window.onload = function() {
+        const savedData = localStorage.getItem(APP_STORAGE_KEY);
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            score = data.score;
+            studentName = data.name;
+            studentClass = data.className;
+            showAlreadyDone();
+        }
+    };
+
+    function showAlreadyDone() {
+        document.getElementById('registration-screen').style.display = 'none';
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('already-done-notice').style.display = 'block';
+        endQuiz("Hệ thống đã khóa kết quả.");
+    }
+
+    function startQuiz() {
+        studentName = document.getElementById('student-name').value.trim();
+        studentClass = document.getElementById('student-class').value.trim();
+
+        if (!studentName || !studentClass) {
+            alert("Vui lòng nhập đầy đủ Họ tên và Lớp để bắt đầu!");
+            return;
+        }
+
+        document.getElementById('registration-screen').style.display = 'none';
+        document.getElementById('quiz-ui').style.display = 'block';
+        
+        initQuizContent();
+        startTimer();
+    }
+
+    function initQuizContent() {
+        const quizContainer = document.getElementById('quiz-content');
+        quizContainer.innerHTML = '';
+        quizData.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = `question-box ${index === 0 ? 'active' : ''}`;
+            div.id = `q-${index}`;
+            div.innerHTML = `
+                <div class="question-text">${item.q}</div>
+                <div class="options">
+                    <button class="option-btn btn-true" onclick="handleAnswer(true)">ĐÚNG</button>
+                    <button class="option-btn btn-false" onclick="handleAnswer(false)">SAI</button>
+                </div>
+            `;
+            quizContainer.appendChild(div);
+        });
+        updateProgress();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            const display = document.getElementById('timer');
+            display.textContent = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+            if (timeLeft <= 0) endQuiz("Hết thời gian!");
+        }, 1000);
+    }
+
+    function handleAnswer(choice) {
+        const correctSound = document.getElementById('sound-correct');
+        const wrongSound = document.getElementById('sound-wrong');
+
+        if (choice === quizData[currentIdx].a) {
+            score++;
+            document.getElementById('score-label').textContent = `Điểm: ${score}`;
+            correctSound.currentTime = 0;
+            correctSound.play();
+        } else {
+            wrongSound.currentTime = 0;
+            wrongSound.play();
+        }
+
+        setTimeout(() => {
+            const currentQuestion = document.getElementById(`q-${currentIdx}`);
+            if (currentQuestion) currentQuestion.classList.remove('active');
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                document.getElementById(`q-${currentIdx}`).classList.add('active');
+                document.getElementById('question-label').textContent = `Câu hỏi ${currentIdx + 1}/${quizData.length}`;
+                updateProgress();
+            } else {
+                saveResultAndFinish();
+            }
+        }, 400);
+    }
+
+    function saveResultAndFinish() {
+        // Lưu kết quả vào localStorage để ngăn làm lại
+        const resultData = {
+            name: studentName,
+            className: studentClass,
+            score: score,
+            timestamp: new Date().getTime()
+        };
+        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(resultData));
+        endQuiz("Hoàn thành bài tập!");
+    }
+
+    function updateProgress() {
+        const percent = (currentIdx / quizData.length) * 100;
+        document.getElementById('progress-fill').style.width = percent + "%";
+    }
+
+    function endQuiz(msg) {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').textContent = `${score}/${quizData.length}`;
+        document.getElementById('student-info-display').textContent = `Thí sinh: ${studentName} - Lớp: ${studentClass}`;
+        document.getElementById('result-msg').textContent = msg;
+
+        const scoreString = `${score}/${quizData.length}`;
+        const formBaseURL = "https://docs.google.com/forms/d/e/1FAIpQLSe3S26b-WZxTFKqtCWeyuNVt-anvJ9gWDbD65PMHvHIw3-kKQ/viewform";
+        
+        const prefilledURL = `${formBaseURL}?embedded=true` + 
+            `&entry.1263411852=${encodeURIComponent(studentName)}` + 
+            `&entry.646637195=${encodeURIComponent(studentClass)}` + 
+            `&entry.781715827=${encodeURIComponent(scoreString)}`;
+        
+        const wrapper = document.getElementById('form-wrapper');
+        wrapper.innerHTML = `<iframe src="${prefilledURL}">Đang kết nối biểu mẫu...</iframe>`;
+    }
+</script>
+</body>
+</html>
